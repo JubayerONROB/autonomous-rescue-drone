@@ -1,0 +1,69 @@
+# config/drone_params.yaml
+# =========================
+# Runtime configuration for the Autonomous Rescue Drone.
+# Edit these values to match your hardware setup before running.
+# All values can be overridden via CLI flags in pipeline.py.
+
+# ─── Camera ──────────────────────────────────────────────────────────────────
+camera:
+  backend: picamera2        # 'picamera2' | 'v4l2'
+  device_index: 0           # V4L2 device index (ignored for picamera2)
+  width: 640
+  height: 480
+  fps: 30
+
+# ─── Vision / AI ─────────────────────────────────────────────────────────────
+vision:
+  model_path: models/yolov8n.pt   # Custom SAR model or stock yolov8n.pt
+  confidence_threshold: 0.30      # Minimum detection confidence (0–1)
+  frame_skip: 4                   # Run YOLO every Nth frame (1 = every frame)
+  input_size: [640, 480]          # [width, height] fed to the model
+
+# ─── Tracking ────────────────────────────────────────────────────────────────
+tracking:
+  max_disappeared: 50   # Frames before a track is dropped
+  max_distance: 80      # Max centroid distance (px) to match across frames
+
+# ─── Drone / MAVLink ─────────────────────────────────────────────────────────
+drone:
+  connection_string: /dev/ttyACM0   # USB: /dev/ttyACM0 | UART: /dev/ttyAMA0
+  baud_rate: 115200                 # USB: 115200  | UART: 57600
+  gps_poll_hz: 2                    # How often to read GPS from Pixhawk
+
+# ─── Mission ─────────────────────────────────────────────────────────────────
+mission:
+  search_altitude_m: 20.0      # Flight altitude above launch point (metres)
+  rtl_altitude_m:    20.0      # Climb altitude before returning to launch
+  strip_spacing_m:   10.0      # Lawnmower strip spacing
+  # Default search area (SW corner + extent) — update for your deployment zone
+  origin_lat:   23.726371
+  origin_lon:   90.389270
+  search_width_m:  100.0
+  search_height_m: 100.0
+
+# ─── Ground Station ──────────────────────────────────────────────────────────
+gcs:
+  ip:       192.168.1.100    # GCS laptop IP on the same WiFi/4G network
+  port:     5005             # UDP port for telemetry
+  protocol: udp              # 'udp' | 'tcp'
+  heartbeat_interval: 5.0   # Seconds between heartbeats (0 to disable)
+
+# ─── MJPEG Stream ────────────────────────────────────────────────────────────
+stream:
+  enabled: true
+  host: 0.0.0.0
+  port: 8080
+  jpeg_quality: 70   # 1–100 (lower = faster, higher = clearer)
+
+# ─── Logging ─────────────────────────────────────────────────────────────────
+logging:
+  csv_path:     detections.csv
+  also_json:    false
+  video_path:   detected_human.avi
+  save_video:   true
+  log_level:    INFO    # DEBUG | INFO | WARNING | ERROR
+
+# ─── Battery Failsafe ────────────────────────────────────────────────────────
+battery:
+  low_voltage:      11.1    # Volts — triggers RTL  (~15 % for 3S LiPo)
+  critical_voltage: 10.5    # Volts — triggers LAND (~5 %)

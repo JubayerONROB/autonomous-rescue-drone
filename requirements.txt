@@ -1,0 +1,36 @@
+# requirements.txt
+# ==================
+# Autonomous Rescue Drone — Python Dependencies
+# Install with: pip install -r requirements.txt
+# (After activating the virtual environment — see docs/setup_guide.md)
+#
+# Note: torch, torchvision, torchaudio are installed separately in install.sh
+# with the ARM-specific index URL for Raspberry Pi compatibility.
+
+# ── Computer Vision ──────────────────────────────────────────────────────────
+ultralytics>=8.0.0        # YOLOv8 (includes torch as a dependency on x86)
+opencv-python-headless>=4.5.0  # Use headless build on RPi (no GTK needed if using Picamera2 preview)
+
+# ── Flight Controller / MAVLink ───────────────────────────────────────────────
+dronekit>=2.9.2            # High-level DroneKit API for ArduPilot
+pymavlink>=2.4.40          # Low-level MAVLink protocol (dronekit dependency)
+
+# ── Data & Logging ────────────────────────────────────────────────────────────
+pandas>=1.3.0              # CSV/DataFrame logging
+numpy>=1.21.0              # Numerical ops (centroid tracking, distance calc)
+
+# ── Networking ────────────────────────────────────────────────────────────────
+# (socket, http.server, threading are stdlib — no extra packages needed)
+
+# ── Config ────────────────────────────────────────────────────────────────────
+pyyaml>=6.0                # Parse config/drone_params.yaml
+
+# ── Optional / Dev ────────────────────────────────────────────────────────────
+# pytest>=7.0              # Uncomment for running tests
+# black>=23.0              # Code formatter
+# ruff>=0.1.0              # Linter
+
+# ── Picamera2 ─────────────────────────────────────────────────────────────────
+# picamera2 is installed as a system package via apt, not pip:
+#   sudo apt-get install python3-picamera2
+# It is NOT listed here to avoid pip conflicts on non-RPi machines.

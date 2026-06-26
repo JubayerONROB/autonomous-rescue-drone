@@ -1,0 +1,15 @@
+# models/
+# Place your YOLOv8 weights here.
+# 
+# Download stock YOLOv8n (general detection):
+#   wget -O yolov8n.pt https://github.com/ultralytics/assets/releases/download/v8.2.0/yolov8n.pt
+#
+# Or copy your custom SAR-trained model:
+#   cp ~/path/to/sar_model.pt .
+#
+# Then update config/drone_params.yaml:
+#   vision:
+#     model_path: models/sar_model.pt
+#
+# Model files (*.pt, *.onnx, *.tflite) are excluded from Git via .gitignore
+# to avoid committing large binary files.
