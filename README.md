@@ -12,6 +12,14 @@
 
 ---
 
+## 📋 Project Poster
+
+[![View Poster](https://img.shields.io/badge/Project%20Poster-View%20PDF-red?logo=adobe-acrobat-reader)](docs/Drone_poster.pdf)
+
+> A one-page visual summary of the project — system overview, hardware, AI pipeline, and results.
+
+---
+
 ## 📌 Motivation
 
 Natural disasters — earthquakes, floods, wildfires — create hazardous, inaccessible zones where every second counts. In 2024, severe floods in Bangladesh affected over **5.8 million people** and displaced more than **500,000**. Traditional rescue operations are bottlenecked by damaged infrastructure, dangerous terrain, and communication delays.
@@ -136,6 +144,7 @@ autonomous-rescue-drone/
 │   ├── drone_params.yaml        # Runtime config (ports, thresholds, etc.)
 │   └── ardupilot_params.md      # ArduPilot parameter tuning guide
 ├── docs/
+│   ├── Drone_poster.pdf         # Project poster (system overview & results)
 │   ├── wiring_guide.md          # Hardware wiring reference
 │   ├── setup_guide.md           # Full installation walkthrough
 │   └── troubleshooting.md       # Common issues and fixes
