@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autonomous Rescue Drone – ROS Simulator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ctext y=%2213%22 font-size=%2214%22%3E%E2%97%88%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◈</span>
+      <div>
+        <div class="title">Autonomous Rescue Drone</div>
+        <div class="subtitle">ROS 2-style SAR simulator · YOLOv8 · ArduPilot-like failsafes</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="btn-start" class="primary" title="Run pre-flight checks and start the search mission">▶ Start mission</button>
+      <button id="btn-hold" title="Operator hold (position hold)">⏸ Hold</button>
+      <button id="btn-resume" title="Resume after hold">⏵ Resume</button>
+      <button id="btn-rtl" title="Return to launch">⌂ RTL</button>
+      <button id="btn-land" title="Land here">⤓ Land</button>
+      <span class="sep"></span>
+      <button id="btn-pause" title="Pause / resume simulation time (Space)">⏯ Sim</button>
+      <label class="inline">Speed
+        <select id="sim-speed">
+          <option value="1">1×</option><option value="2">2×</option><option value="5" selected>5×</option>
+          <option value="10">10×</option><option value="20">20×</option>
+        </select>
+      </label>
+      <button id="btn-reset" title="Reset the simulation (same world)">↺ Reset</button>
+      <button id="btn-newworld" title="Generate a new random village">🎲 New world</button>
+      <span class="clock" id="sim-clock">t = 0.0 s</span>
+    </div>
+    <div class="bridge">
+      <input id="bridge-url" value="ws://localhost:9090" title="rosbridge_server WebSocket URL" />
+      <button id="btn-bridge" title="Connect to a real ROS 2 graph through rosbridge">Connect ROS</button>
+      <span id="bridge-status" class="pill">offline</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="left panel">
+      <div class="panel-head">
+        <h2>Drone parameters</h2>
+        <select id="preset" title="Load a preset scenario"></select>
+      </div>
+      <input id="param-filter" class="filter" placeholder="Filter parameters…" />
+      <div id="params" class="params"></div>
+    </aside>
+
+    <section class="center">
+      <div id="viewport" class="viewport">
+        <div id="hud" class="hud">
+          <div id="hud-main"></div>
+          <div class="hud3d">
+            <canvas id="hud3d-canvas" width="312" height="150"></canvas>
+            <div class="h3-caps">
+              <div><div class="k">3D wind</div><div id="h3-wind" class="h3-val"></div>
+                <div class="h3-legend"><span><i style="background:#338ced"></i>true</span><span><i style="background:#e76624"></i>EKF est.</span></div></div>
+              <div><div class="k">3D battery</div><div id="h3-bat" class="h3-val"></div>
+                <div class="h3-legend"><span><i style="background:#e76624"></i>RTL</span><span><i style="background:#dc3c3d"></i>V cut-off</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div id="toasts" class="toasts"></div>
+        <div class="viewbar">
+          <button data-cam="follow" class="active">Follow</button>
+          <button data-cam="orbit">Free orbit</button>
+          <button data-cam="top">Top-down</button>
+          <span class="sep"></span>
+          <label><input type="checkbox" id="show-lidar" checked /> LiDAR</label>
+          <label><input type="checkbox" id="show-est" checked /> EKF path</label>
+          <label><input type="checkbox" id="show-plan" checked /> Plan</label>
+          <label><input type="checkbox" id="show-truth" /> Ground truth</label>
+        </div>
+        <div class="inset">
+          <div class="inset-title"><span id="inset-label">/camera · YOLOv8n</span><span id="inset-meta"></span></div>
+          <div class="inset-body">
+            <canvas id="inset-canvas" width="320" height="240"></canvas>
+            <canvas id="inset-overlay" width="320" height="240"></canvas>
+          </div>
+        </div>
+      </div>
+      <div id="charts" class="charts"></div>
+    </section>
+
+    <aside class="right panel">
+      <nav class="tabs" id="tabs">
+        <button data-tab="decisions" class="active">Decisions</button>
+        <button data-tab="faults">Problems</button>
+        <button data-tab="telemetry">Telemetry</button>
+        <button data-tab="survivors">Survivors</button>
+        <button data-tab="ros">ROS graph</button>
+      </nav>
+      <div class="tab-body">
+        <section data-pane="decisions" class="pane active">
+          <div class="pane-tools">
+            <select id="log-filter"><option value="all">All events</option><option value="warn">Warnings &amp; critical</option><option value="critical">Critical only</option></select>
+            <button id="btn-clear-log" class="small">Clear</button>
+          </div>
+          <div id="preflight"></div>
+          <ol id="events" class="events"></ol>
+        </section>
+        <section data-pane="faults" class="pane">
+          <p class="hint">Inject a real-life problem. The autonomy stack is not told: it must notice it from its sensors and decide what to do. Results appear in <b>Decisions</b>.</p>
+          <div id="fault-grid" class="fault-grid"></div>
+          <h3>Active problems</h3>
+          <ul id="active-faults" class="active-faults"></ul>
+        </section>
+        <section data-pane="telemetry" class="pane"><div id="telemetry"></div></section>
+        <section data-pane="survivors" class="pane"><div id="survivors"></div></section>
+        <section data-pane="ros" class="pane">
+          <div class="pane-tools">
+            <select id="ros-view"><option value="topics">Topics</option><option value="nodes">Nodes</option><option value="graph">rqt_graph</option><option value="rosout">/rosout</option></select>
+          </div>
+          <div id="ros"></div>
+        </section>
+      </div>
+    </aside>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
